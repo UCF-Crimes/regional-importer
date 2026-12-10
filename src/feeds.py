@@ -1,11 +1,13 @@
 """Fetch and parse public XML dispatch feeds."""
 
+import logging
 from collections.abc import Callable
-from sys import stderr
 from time import sleep
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
+
+logger = logging.getLogger(__name__)
 
 USER_AGENT = "UCF-Crimes Regional Importer/1.0"
 MAX_ATTEMPTS = 5
@@ -45,7 +47,7 @@ def fetch_calls(
             if not record["incident"]:
                 raise ValueError("Incident number is blank.")
         except (KeyError, ValueError) as error:
-            print(f"Skipping feed row {index}: {error}", file=stderr)
+            logger.warning("Skipping feed row %d: %s", index, error)
             skipped += 1
         else:
             calls.append(record)
