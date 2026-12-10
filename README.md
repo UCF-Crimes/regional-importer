@@ -4,18 +4,18 @@ Imports public dispatch calls for Orlando PD and the Orange County Sheriff’s O
 
 | Command | Source | PostgreSQL table |
 | --- | --- | --- |
-| `python src orlando` | [Orlando PD active calls XML](https://www1.cityoforlando.net/opd/activecalls/activecadpolice.xml) | `orlando_crimes` |
-| `python src orange` | [OCSO Calls for Service](https://www.ocso.com/calls-for-service/) | `orange_crimes` |
-| `python src backup` | Both regional tables | CSV snapshots under `backups/` |
+| `uv run src orlando` | [Orlando PD active calls XML](https://www1.cityoforlando.net/opd/activecalls/activecadpolice.xml) | `orlando_crimes` |
+| `uv run src orange` | [OCSO Calls for Service](https://www.ocso.com/calls-for-service/) | `orange_crimes` |
+| `uv run src backup` | Both regional tables | CSV snapshots under `backups/` |
 
 ## Setup
 
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+uv sync
 cp config.example.ini config.ini
 ```
+
+Dependencies are declared in `pyproject.toml` and pinned in `uv.lock` ([uv](https://docs.astral.sh/uv/)). `uv add <package>` adds one; Dependabot keeps the lock updated.
 
 Use Python 3.11 or newer and fill in the existing PostgreSQL connection. The Orlando table uses `incident`, `date`, `description`, `location`, and `district`. The Orange County table uses `incident`, `entrytime`, `description`, `location`, `sector`, `zone`, and `rd`. The date columns hold the text timestamps used by Discord’s hourly queries.
 
@@ -25,4 +25,4 @@ Run each agency command independently about every ten minutes. Each invocation f
 
 Run from the repository root or point the command to its INI file with `--config`.
 
-Adapted from the [regional loader in the UCF Crimes monorepo](https://github.com/UCF-Crimes/UCF-Crimes/blob/main/orlando_orange.py).
+Adapted from the [regional loader in the UCF Crimes monorepo](https://github.com/UCF-Crimes/UCF-Crimes/blob/main/src/orlando_orange.py).
