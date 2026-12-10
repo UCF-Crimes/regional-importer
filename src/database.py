@@ -1,15 +1,17 @@
 """Write regional dispatch data and CSV snapshots."""
 
+import logging
 import csv
 from configparser import SectionProxy
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
-from sys import stderr
 from tempfile import NamedTemporaryFile
 
 import psycopg2
 from psycopg2 import sql
+
+logger = logging.getLogger(__name__)
 
 
 def connect(settings: SectionProxy):
@@ -58,7 +60,7 @@ def save_calls(settings: SectionProxy, table: str, calls: list[dict[str, str]]) 
                     if not cursor.rowcount:
                         cursor.execute(insert, call)
             except (psycopg2.DataError, psycopg2.IntegrityError) as error:
-                print(f"Could not save incident {call['incident']}: {type(error).__name__}", file=stderr)
+                logger.warning("Could not save incident %s: %s: %s", call["incident"], type(error).__name__, error)
                 failed += 1
     return len(calls) - failed, failed
 

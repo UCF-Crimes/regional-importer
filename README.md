@@ -25,4 +25,6 @@ Run each agency command independently about every ten minutes. Each invocation f
 
 Run from the repository root or point the command to its INI file with `--config`.
 
+Each command logs to stderr at INFO (`LOG_LEVEL=DEBUG` for more) and exits with status 1 if any feed row was skipped or any write failed. Under systemd each line carries its journal priority, so `journalctl -u <unit> -p warning` shows only problems. Tests: `uv run pytest`.
+
 Adapted from the [regional loader in the UCF Crimes monorepo](https://github.com/UCF-Crimes/UCF-Crimes/blob/main/src/orlando_orange.py).
